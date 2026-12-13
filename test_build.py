@@ -9,6 +9,17 @@ import build
 
 
 class SourceTests(unittest.TestCase):
+    def test_token_scoped_to_api(self):
+        with patch.dict(build.os.environ, {'FEEDCHECK_ACTIONS_TOKEN': 'test-only'}), \
+                patch.object(build.http.client, 'HTTPSConnection') as https:
+            conn = https.return_value
+            conn.getresponse.return_value.status = 200
+            conn.getresponse.return_value.read.return_value = b'[]'
+            build.get('api.github.com', '/')
+            self.assertIn('Authorization', conn.request.call_args.kwargs['headers'])
+            build.get('raw.githubusercontent.com', '/')
+            self.assertNotIn('Authorization', conn.request.call_args.kwargs['headers'])
+
     def test_line_numbers_and_literals(self):
         code = """// param!(FavoriteWeight, f64, "a", 8.0);
         /* param!(FavoriteWeight, f64, "b", 4.0);

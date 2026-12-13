@@ -22,6 +22,8 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -B build.py
+        env:
+          FEEDCHECK_ACTIONS_TOKEN: ${{ github.token }}
       - run: python3 -B -m unittest -v
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:

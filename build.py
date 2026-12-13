@@ -3,6 +3,7 @@ from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 import http.client
 import json
+import os
 from pathlib import Path
 import re
 from tempfile import NamedTemporaryFile
@@ -64,7 +65,11 @@ PATTERN = re.compile(r'param!\(\s*(\w+)\s*,\s*(?:bool|[ifu]\d+)\s*,\s*"[^"]+"\s*
 def get(host, path):
     conn = http.client.HTTPSConnection(host, timeout=18)
     try:
-        conn.request('GET', path, headers={'User-Agent': 'Promptitative-Feedcheck/1'})
+        headers = {'User-Agent': 'Promptitative-Feedcheck/1'}
+        # Use only the job's read-only token for commit metadata on shared runners.
+        if host == 'api.github.com' and os.environ.get('FEEDCHECK_ACTIONS_TOKEN'):
+            headers['Authorization'] = 'Bearer ' + os.environ['FEEDCHECK_ACTIONS_TOKEN']
+        conn.request('GET', path, headers=headers)
         reply = conn.getresponse()
         if reply.status != 200:
             raise ValueError(f'{host} returned HTTP {reply.status}')
