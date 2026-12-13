@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Feedcheck · Test X feed ranking claims against the public code</title>
+<link rel="canonical" href="https://promptitative.github.io/feedcheck/">
+<link rel="icon" href="./mark.svg" type="image/svg+xml">
+<meta name="description" content="Try X feed ranking examples, inspect changes to public defaults and check each claim against the source code.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Feedcheck · What does X actually check?">
+<meta property="og:description" content="Test claims about small accounts, links, engagement flags and repeated media against the public For You code.">
+<meta property="og:url" content="https://promptitative.github.io/feedcheck/">
+<meta property="og:image" content="https://promptitative.github.io/feedcheck/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Feedcheck by Promptitative. What does X actually check?">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--ink:#19273b;--muted:#566379;--edge:#d8dee6;--paper:#f7f8fa;--blue:#244dd8;--blue-bg:#e9efff;--green:#136751;--rust:#a4481b;--slab:Georgia,serif;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1150px;margin:auto;padding:0 32px 28px}
+a{color:var(--blue);text-underline-offset:3px;text-decoration-thickness:1px}
+p,h1,h2,h3{margin:0}
+.row,header,.flex,.tabs,.inputs,.legend,.storyline,.sourceRow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.flex,.storyline,.sourceRow{justify-content:space-between}
+header{padding:19px 0;border-bottom:1px solid var(--edge)}
+.logo{font-size:19px;font-weight:780;letter-spacing:-.8px;gap:7px}
+.symbol{background:var(--blue);display:grid;place-items:center;color:white;width:28px;height:28px;font-size:18px;border-radius:50%}
+.stamp,.eyebrow,.count{font:600 11px/1.5 var(--mono);letter-spacing:1px;text-transform:uppercase}
+.stamp,.fine,.eyebrow,small{color:var(--muted)}
+.fine,small{font-size:12px;line-height:1.55}
+.eyebrow{color:var(--blue)}
+h1,h2{font-family:var(--slab);font-weight:normal;letter-spacing:-.033em;line-height:1.12}
+h1{font-size:clamp(32px,4.6vw,54px);margin:22px 0 7px}h2{font-size:clamp(25px,3vw,32px)}h3{font-size:16px}
+.intro{font-size:15px;color:var(--muted)}
+button,input,select,textarea{font:inherit;color:inherit;border:1px solid #c2ccdc;background:#fff;border-radius:7px;padding:8px 11px}
+button,select{cursor:pointer;font-size:13px;font-weight:600}
+button:hover{border-color:var(--blue)}
+button:disabled{opacity:.46;cursor:default}
+details{margin-bottom:14px}
+:focus-visible{outline:3px solid #8ca4ff;outline-offset:2px}
+button[aria-pressed=true],.action{background:var(--blue);border-color:var(--blue);color:white}
+.tabs{margin:22px 0 13px;gap:7px}
+.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:center}
+.panel{border:1px solid var(--edge);border-radius:14px;padding:23px;background:white;min-width:0;margin:0 0 18px}
+.story{min-width:0}.story h2{margin:9px 0 11px}.story p{line-height:1.6;font-size:15px}
+.source{display:inline-block;margin-top:14px;font-size:12px;font-weight:600}
+.sim{padding:18px;background:var(--blue-bg);border-radius:10px;min-width:0}
+.inputs{align-items:flex-end;gap:9px}
+.inputs label{flex:1;min-width:82px;font-size:12px;font-weight:580}
+input,select,textarea{max-width:100%}
+.inputs input,.inputs select{display:block;margin-top:5px;width:100%;font-size:15px;padding:7px}
+input:invalid{background:#ffeadf}
+.sim select{margin:8px 0}
+.sim p{margin-top:6px;font-size:13px}.result{border-top:1px solid #c6d3f5;margin-top:12px;padding-top:12px}
+.result strong{color:var(--green)}.result strong.fail{color:var(--rust)}
+#banner{padding:10px;background:#fff0df;color:#77350c;margin:14px 0}
+.legend{font-size:12px;color:var(--muted);gap:14px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.diff{background:var(--blue)}.addition{background:#88acc9}.quiet{background:#e0e5ec}
+.plot{display:flex;height:82px;gap:5px;margin:14px 0 3px;align-items:stretch}
+.plot button{flex:1;min-width:0;border:none;padding:0;background:none;border-radius:4px;display:flex;flex-direction:column;justify-content:end;align-items:stretch;gap:2px}
+.plot button:hover,.plot button[aria-pressed=true]{background:#eef2fb;outline:2px solid #829efd}
+.plot span{border-radius:3px;display:block}.plot b{font:11px var(--mono);color:var(--muted)}
+.tick{font:11px var(--mono);color:var(--muted);margin-top:7px}
+#introNote{margin-top:6px}
+#event{margin-top:15px;border-top:1px solid var(--edge);padding-top:14px}
+.sourceRow{font-size:14px;padding:10px 0;gap:5px;border-bottom:1px solid #e8ecf3}
+.sourceRow a{font-weight:540}
+.value{font-family:var(--mono);font-size:13px}.value a{white-space:nowrap}
+.storyline{gap:10px}.storyline a{font-size:12px}
+#message{font-size:13px;margin-top:12px;color:var(--muted)}
+#event select{font-size:12px}
+details>summary{cursor:pointer;font-weight:600}details[open]>summary{margin-bottom:12px}
+.full{display:block;width:100%;margin:7px 0}
+.footer{margin:22px 0;border-top:1px solid var(--edge);padding-top:15px;font-size:12px;color:var(--muted)}
+[hidden]{display:none!important}
+@media(max-width:760px){main{padding:0 16px 16px}.grid{grid-template-columns:1fr;gap:14px}.panel{padding:16px}.sim{padding:13px}.tabs{gap:6px}.tabs button{padding:7px 10px}header{padding:14px 0}.stamp{font-size:10px}.plot{gap:4px}.sourceRow{font-size:13px}.inputs input{font-size:16px}.source{margin-top:9px}.intro{font-size:14px}}
+@media(max-width:410px){.inputs label{min-width:77px}.inputs input{padding:6px}.inputs{gap:5px}.plot{gap:3px}.panel{padding:13px}main{padding:0 10px 16px}}
+</style></head>
+<body><main>
+<header><div class="row logo"><span class="symbol">✓</span> Feedcheck <span class="stamp"> / Promptitative</span></div><div class="stamp" id="asOf"></div></header>
+<noscript>Open in a browser with local JavaScript enabled to inspect this snapshot.</noscript>
+<div id="banner" role="status" hidden></div>
+<h1>What does X actually check?</h1>
+<p class="intro">Test a claim against the public For You code. Each answer links to the exact revision.</p>
+<div id="claims" class="tabs" aria-label="Select a claim"></div>
+<section class="panel grid">
+<div class="story"><div id="verdict" class="eyebrow"></div><h2 id="headline"></h2><p id="explanation"></p><a class="source" id="source" target="_blank" rel="noreferrer"></a></div>
+<div class="sim" id="sim"></div>
+</section>
+<section class="panel">
+<div class="flex"><h2>Change log</h2><div class="legend"><span><i class="diff"></i>Value changed</span><span><i class="addition"></i>Added or removed</span><span><i class="quiet"></i>No tracked change</span></div></div>
+<p class="fine" id="introNote"></p>
+<div id="timeline" class="plot" aria-label="Tracked differences per public revision"></div>
+<div class="flex tick"><span id="earliest"></span><span id="latest"></span></div>
+<div id="event"><div class="storyline"><select id="date" aria-label="Inspect revision"></select><a id="diffLink" target="_blank" rel="noreferrer">View revision ↗</a></div><div id="entries"></div><p id="message"></p></div>
+</section>
+<section class="panel"><div class="eyebrow">Worked example · Dec 13, 2026</div><h2 style="margin:7px 0">Can two posts reuse the same graphic?</h2>
+<p class="intro">See how two public switches changed and what a campaign manager can infer from them.</p>
+<a class="source" href="./example.html">Read the one-page brief →</a></section>
+<details class="panel"><summary id="detailsTitle">Source register</summary><p class="fine">These are public configuration defaults. Follow a value to its definition. Weights scale model predictions and cannot be read as counts or reach multipliers.</p><label class="fine">Filter settings<input type="search" id="filter" class="full" placeholder="Try click, follower or content"></label><div id="register"></div></details>
+<div class="footer"><p id="method"></p><p>Independent project. Experiments, viewer context and unpublished settings can change what ships. No X account access or reach forecasts. Inputs stay in your browser. <a href="https://github.com/promptitative/feedcheck" rel="noreferrer">How it works</a></p></div>
+</main>
+<script>
+'use strict';
+const db=/* SNAPSHOT */null;
+const $=id=>document.getElementById(id);
+const root='https://github.com/xai-org/x-algorithm/';
+const field=key=>db.current[key][0];
+const fmt=(value)=>value===true?'On':value===false?'Off':String(value);
+const day=s=>new Date(s).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+const checked=new Date(db.asOf);
+const snapshotText=day(checked)+' · '+db.asOf.slice(11,16)+' UTC';
+const link=(sha,file,line)=>root+'blob/'+sha+'/'+file+(line?'#'+line:'');
+const jump=(href,text)=>'<a rel="noreferrer" target="_blank" href="'+href+'">'+text+'</a>';
+const valueLink=(sha,key,pair)=>pair?jump(link(sha,db.fields[key][1],'L'+pair[1]),fmt(pair[0])):'Absent';
+const facts={
+ cold:{name:'Small accounts',title:'Does X guarantee the first 200 views?',label:'No guarantee',
+   body:'The cold start rule filters candidates for a viewer. A qualifying post can still lose the selection. Language, position and experiment group matter too. Try the cutoff using Home views for a single post.',
+   next:'Check eligibility separately from exposure. A view count alone cannot establish a distribution problem.',
+   active:field('EnableViewerColdStart')},
+ repeat:{name:'Repeat media',title:'Can two posts reuse the same graphic?',label:'They can compete',
+   body:'For candidates in the same ranking request, this step can drop a lower-scored item when nonzero media identifiers match. A quote can also compete with its source. This check says nothing about a later request.',
+   next:'Flag overlapping campaigns that share an image. Try a distinct visual for one campaign and compare tagged visits per impression. Traffic alone cannot confirm that two posts competed.',
+   active:field('ContentDedupEnabled') && field('VMRankerSendContentDedupInputs')},
+ bait:{name:'Engagement flags',title:'Does asking for replies erase the whole score?',label:'Only selected signals',
+   body:'When X supplies an ineligibility flag, this scoring step drops the corresponding prediction. The flag itself is an input. Wording alone cannot tell us whether a post received it.',
+   next:'Check for label evidence before drawing conclusions. Avoid using reply counts as proof that distribution improved.',
+   active:field('ExcludeIneligibleEngagementHeads') && field('VMRankerSendEngagementIneligible')},
+ link:{name:'Links',title:'Does a link click carry the copy-link weight?',label:'Two different actions',
+   body:'Opening a destination and copying a post link are separate predictions. These coefficients cannot tell us the change in reach from adding a URL.',
+   next:'Keep outbound visits, shares and retained orders separate. Use tagged links to measure the visits that lead to orders.',
+   active:true}
+};
+function checkedFact(k){
+  const r=db.reviews[k],f=facts[k];
+  if(!r){
+    const lines=[db.current.OpenLinkWeight[1],db.current.ShareViaCopyLinkWeight[1]];
+    return {...f,url:link(db.head,db.fields.OpenLinkWeight[1],'L'+Math.min(...lines)+'-L'+(Math.max(...lines)+4)),ok:true};
+  }
+  const okay=r.ok&&f.active;
+  if(okay)return {...f,url:link(db.head,r.path,r.range),ok:true};
+  return {title:f.title,name:f.name,ok:false,label:r.ok?'Default off':'Review needed',body:r.ok?'A required switch in the public snapshot is off.':'The underlying logic has changed since review. The previous interpretation is withheld.',url:link(db.head,r.path,''),next:'Review the current implementation before relying on this rule.'};
+}
+function coldResult(followers,minutes,views,kind){
+  if(![followers,views].every(v=>Number.isInteger(v)&&v>=0)||!Number.isFinite(minutes)||minutes<0)return ['Check the inputs','Use non-negative values and whole counts.'];
+  const failed=[];
+  if(kind!=='post')failed.push('a reply or repost');
+  if(followers>field('ColdStartFollowerCap'))failed.push('too many followers');
+  if(minutes*60>field('ColdStartMaxPostAgeSecs'))failed.push('past the age limit');
+  if(views>=field('ColdStartImpressionThreshold'))failed.push('at or above the Home view cutoff');
+  return failed.length?['Outside the filter',failed.join(' · ')]:['Passes these four checks','Other filters and selection still apply.'];
+}
+const result=(title,note,fail=false)=>'<div class="result" aria-live="polite"><strong class="'+(fail?'fail':'')+'">'+title+'</strong><p>'+note+'</p></div>';
+function chooseClaim(k){
+  const f=checkedFact(k);
+  document.querySelectorAll('[data-claim]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.claim===k)));
+  $('headline').textContent=f.title;$('explanation').textContent=f.body;$('verdict').textContent=f.label;
+  $('source').href=f.url;$('source').textContent='Read the source ↗';
+  const area=$('sim');
+  if(!f.ok){area.textContent=f.next;return}
+  if(k==='cold'){
+    const cutoff=field('ColdStartImpressionThreshold');
+    const inputs=[['n','Followers',300],['t','Age in min',60],['v','Home views',Math.max(0,cutoff-1)]];
+    area.innerHTML='<div class="inputs">'+inputs.map(([id,label,value])=>'<label>'+label+'<input type="number" id="'+id+'" min="0" value="'+value+'"></label>').join('')+'</div><select aria-label="Post type" id="type"><option value="post">Original</option><option value="reply">Reply</option><option value="repost">Repost</option></select><p class="fine">Up to '+field('ColdStartFollowerCap').toLocaleString('en-US')+' followers · Up to '+field('ColdStartMaxPostAgeSecs')/60+' min · Below '+cutoff+' Home views</p><div id="out"></div>';
+    const update=()=>{const [title,note]=coldResult($('n').valueAsNumber,$('t').valueAsNumber,$('v').valueAsNumber,$('type').value);$('out').innerHTML=result(title,note,!title.startsWith('Passes'))};
+    area.querySelectorAll('input,select').forEach(node=>node.oninput=update);update();
+  }else if(k==='link'){
+    area.innerHTML=['OpenLinkWeight','ShareViaCopyLinkWeight'].map(key=>'<div class="sourceRow">'+db.fields[key][0]+' '+valueLink(db.head,key,db.current[key])+'</div>').join('')+result('What to measure','Use tagged visits and sales to judge a commercial link. A copy event does not show who visited.');
+  }else{
+    const options=k==='bait'?[['Reply flag','Reply prediction omitted','The reply flag alone does not remove likes.'],['Share flag','Three predictions omitted','Share, direct-message share and copy-link share.'],['Click flag','Two predictions omitted','Click and time after click. The external-link field is separate.']]:[
+      ['Same media ID','Lower-scored copy removed','Only within the same scored set.'],
+      ['Same file hash',field('ContentDedupUseMd5')?'Lower-scored copy removed':'Hash check off','Assumes both copies have the same nonempty media hash.'],
+      ['Separate feed requests','No cross-request conclusion','The seen sets are local to this step.'],
+      ['Same topic only','No topic match in this check','Other filters may still affect the result.']];
+    area.innerHTML='<span class="eyebrow">Try a case</span><br><select id="case" aria-label="Test case">'+options.map(([v],i)=>'<option value="'+i+'">'+v+'</option>').join('')+'</select><div id="out"></div>';
+    const update=()=>{const [,title,note]=options[+$('case').value];$('out').innerHTML=result(title,note)};
+    $('case').onchange=update;update();
+  }
+}
+function eventLine(c,e){
+  return '<div class="sourceRow"><span>'+db.fields[e.key][0]+'</span><span class="value">'+valueLink(c.parent,e.key,e.old)+' → '+valueLink(c.sha,e.key,e.new)+'</span></div>';
+}
+function describe(c){
+  if(!c.events.length)return 'The tracked settings stayed the same. Other code may have changed.';
+  if(c.events.some(e=>e.key==='ContentDedupEnabled'&&e.kind==='added'&&e.new[0]===false))return 'The duplicate-content switch appeared here with its default off. Adding the switch did not turn it on.';
+  if(c.events.every(e=>e.kind==='added'&&e.new[0]===false))return 'This update added an inactive switch. It gives no reason to change the publishing plan.';
+  if(c.events.some(e=>e.key==='ContentDedupEnabled'&&e.new&&e.new[0]===true)&&checkedFact('repeat').ok)return 'The public duplicate-content default turned on. Review repeated media in campaigns that could overlap.';
+  if(c.events.some(e=>e.key==='ExcludeIneligibleEngagementHeads'&&e.new&&e.new[0]===true)&&checkedFact('bait').ok)return 'The public default began omitting flagged predictions. An actual flag is still required.';
+  return 'These are source changes. Check live account evidence before attributing a traffic shift to them.';
+}
+function showEvent(i){
+  const c=db.checks[i];$('date').value=i;$('diffLink').href=root+'commit/'+c.sha;
+  $('entries').innerHTML=c.events.map(e=>eventLine(c,e)).join('');$('message').textContent=describe(c);
+  document.querySelectorAll('[data-rev]').forEach(n=>n.setAttribute('aria-pressed',String(+n.dataset.rev===i)));
+}
+function init(){
+  $('asOf').textContent='Checked '+snapshotText;
+  const stale=Date.now()-checked.getTime()>48*3600000;
+  const unreviewed=Object.values(db.reviews).some(r=>!r.ok);
+  if(stale||unreviewed){$('banner').hidden=false;$('banner').textContent=(stale?'Saved snapshot is over two days old. ':'')+(unreviewed?'Changed logic is marked for review.':'')}
+  $('claims').innerHTML=Object.entries(facts).map(([key,f])=>'<button data-claim="'+key+'">'+f.name+'</button>').join('');
+  const fromHash=()=>{const k=location.hash.slice(1);chooseClaim(Object.hasOwn(facts,k)?k:'cold')};
+  document.querySelectorAll('[data-claim]').forEach(n=>n.onclick=()=>{location.hash=n.dataset.claim});
+  window.addEventListener('hashchange',fromHash);fromHash();
+  const cs=db.checks,n=cs.length,total=Object.keys(db.current).length;
+  $('introNote').textContent='Last 30 days · '+cs.filter(c=>c.events.length).length+' of '+n+' public revisions touched the '+total+' tracked settings. Select a revision below.';
+  $('detailsTitle').textContent='Inspect all '+total+' tracked settings';
+  if(!n){$('introNote').textContent='No public revisions in the last 30 days. The current source register is below.';$('event').hidden=true;$('timeline').hidden=true}
+  else{
+    const max=Math.max(1,...cs.map(c=>c.events.length));
+    $('date').innerHTML=cs.map((c,i)=>'<option value="'+i+'">'+day(c.date)+'  /  '+c.sha.slice(0,7)+'</option>').join('');
+    $('date').onchange=()=>showEvent(+$('date').value);
+    $('timeline').innerHTML=cs.map((c,i)=>{
+      const count=c.events.length,changed=c.events.filter(e=>e.kind==='changed').length;
+      const legend=day(c.date)+' · '+changed+' value changes, '+(count-changed)+' additions or removals';
+      const bar=(amount,css)=>amount?'<span class="'+css+'" style="height:'+amount*54/max+'px"></span>':'';
+      return '<button data-rev="'+i+'" title="'+legend+'" aria-label="'+legend+'"><b>'+(count||'')+'</b>'+bar(count-changed,'addition')+bar(changed,'diff')+(count?'':'<span class="quiet" style="height:5px"></span>')+'</button>';
+    }).reverse().join('');
+    $('earliest').textContent=day(cs[n-1].date);$('latest').textContent=day(cs[0].date);
+    document.querySelectorAll('[data-rev]').forEach(node=>node.onclick=()=>showEvent(+node.dataset.rev));
+    showEvent(Math.max(0,cs.findIndex(c=>c.events.some(e=>e.kind==='changed'))));
+  }
+  const filter=()=>{$('register').innerHTML=Object.entries(db.fields).filter(([key,[label]])=>(key+' '+label).toLowerCase().includes($('filter').value.toLowerCase().trim())).map(([key,[label]])=>'<div class="sourceRow"><span>'+label+'</span><span class="value">'+valueLink(db.head,key,db.current[key])+'</span></div>').join('')||'No matching settings.'};
+  $('filter').oninput=filter;filter();
+  $('method').innerHTML='Window from '+day(db.since)+' to '+snapshotText+'. Each bar compares one public commit to its parent. Current source '+jump(root+'commit/'+db.head,db.head.slice(0,9))+' · UTC dates.';
+}
+init();
+</script>
+
+</body></html>
